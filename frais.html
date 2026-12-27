@@ -1,432 +1,463 @@
 <!DOCTYPE html>
 <html lang="fr">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-        <title>Gestion des frais - Sarra & Ferid</title>
-        <link rel="stylesheet" href="frais.css">
-         <link rel="manifest" href="manifest.json">
-        <meta name="theme-color" content="#e84d7a">
-        <meta name="mobile-web-app-capable" content="yes">
-    </head>
-    <body>
-        
-        <header>
-            <div class="menu-panel" id="menu">
-                <div class="menu-header" id="toggleMenu">
-                    <span class="menu-title">Préparatifs</span>
-                    <i class="bi bi-list"></i>
-                </div>
-                <div class="menu-content">
-                    <ul>
-                        <li><a href="index.html">Accueil</a></li>
-                        <li><a href="moments.html">Moments</a></li>
-                        <li><a href="cagnotte.html">Cagnotte</a></li>
-                        <li><a href="social.html">Social</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="headerD" style="display: flex; align-items: center; gap: 15px;">
-                <div id="logo"></div>              
-            </div>
-            <div class="countdown-header" id="countdown">
-                <i class="bi bi-hourglass-split mobile-icon"></i>
-                
-                <div class="countdown-desktop-wrapper">
-                    <div class="mini-box"><span class="value" id="days">0</span><span class="label">j</span></div>
-                    <div class="mini-box"><span class="value" id="hours">00</span><span class="label">h</span></div>
-                    <div class="mini-box"><span class="value" id="minutes">00</span><span class="label">m</span></div>
-                    <div class="mini-box"><span class="value" id="seconds">00</span><span class="label">s</span></div>
-                </div>
-            </div>
-        </header>
-        <dialog id="countdownModal" class="countdown-modal">
-            <div class="modal-card">
-                <button id="closeModal" class="close-btn">✕</button>
-                <h3>Le grand jour approche...</h3>
-                <div class="subtitle">29 Mai 2027 • 21:00</div>
-                
-                <div class="modal-countdown-grid">
-                    <div class="box">
-                        <div class="value" id="modal-days">0</div>
-                        <div class="label">Jours</div>
-                    </div>
-                    <div class="box">
-                        <div class="value" id="modal-hours">00</div>
-                        <div class="label">Heures</div>
-                    </div>
-                    <div class="box">
-                        <div class="value" id="modal-minutes">00</div>
-                        <div class="label">Minutes</div>
-                    </div>
-                    <div class="box">
-                        <div class="value" id="modal-seconds">00</div>
-                        <div class="label">Secondes</div>
-                    </div>
-                </div>
-            </div>
-        </dialog>
-        <div class="container">
-                <table id="expensesTable">
-                    <thead>
-                        <tr>
-                            <th >Élément</th>
-                            <th >Admin</th>
-                            <th >Coût (DT)</th>
-                            <th class="col-group-parts">Part Sarra</th>
-                            <th class="col-group-parts">Part Ferid</th>
-                            <th class="col-group-parts">Ràz</th>
-                            <th class="col-group-acomptes">Acompte Sarra</th>
-                            <th class="col-group-acomptes">Acompte Ferid</th>
-                            <th class="col-group-restant">Restant</th>
-                            <th >Fichier</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr>
-                            <td colspan="10" style="padding: 30px; color: #64748b;">🔄 Chargement des données en cours depuis Google Sheets...</td>
-                        </tr>
-                    </tbody>
-                </table>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des frais - Sarra & Ferid</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f214d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/spinner.css">
+  <script src="js/spinner.js"></script>
+  <style>
+    /* Styles propres à frais.html (préfixe fr_) */
+    #logo { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: url('fersar2.png') center / cover; border: 1.5px solid #d4af37; view-transition-name: logo; }
+    .navbar_actions { gap: var(--space_2); }
+
+    .fr_menu { position: relative; }
+    .fr_menu ul { position: absolute; right: 0; top: calc(100% + 6px); z-index: 90; min-width: 180px; margin: 0; padding: var(--space_2); list-style: none;
+      background: var(--color_paper_raised); border: 1px solid var(--border_soft); border-radius: var(--radius_md); box-shadow: var(--shadow_panel); }
+    .fr_menu ul[hidden] { display: none; }
+    .fr_menu a { display: block; padding: var(--space_2) var(--space_3); border-radius: var(--radius_sm); }
+    .fr_menu a:hover { background: var(--color_paper); color: var(--color_seal_text); }
+
+    .fr_countdown { display: inline-flex; align-items: center; gap: var(--space_2); height: 34px; padding: 0 var(--space_3); border: 1px solid var(--border_soft);
+      border-radius: var(--radius_sm); background: var(--color_paper); color: var(--text_primary); font-family: var(--font_mono); font-size: var(--fs_sm); white-space: nowrap; }
+    .fr_countdown b { color: var(--color_seal_text); }
+    .fr_countdown > i { display: none; font-size: var(--fs_md); color: var(--color_seal_text); }
+
+    .fr_body { border: 1px solid var(--border_soft); border-top: none; background: var(--color_paper_raised); overflow-x: auto; }
+    .fr_body .data_table { min-width: 560px; }
+    [data-section="noces"] .data_table { min-width: 860px; }
+    .fr_body th, .fr_body td { text-align: center; }
+    .fr_body th:first-child, .fr_body td:first-child { text-align: left; }
+    .fr_body td:first-child { min-width: 150px; }
+    .fr_table_msg td { padding: var(--space_5); color: var(--text_secondary); }
+
+    .fr_input { font: inherit; color: var(--text_primary); border: 1px solid transparent; border-radius: var(--radius_sm); background: transparent; padding: 3px 4px; }
+    .fr_input.fr_texte { width: 100%; font-weight: 600; }
+    .fr_input.fr_num { width: 82px; text-align: right; border-color: var(--border_soft); background: var(--color_paper_raised); -moz-appearance: textfield; appearance: textfield; }
+    .fr_num::-webkit-outer-spin-button, .fr_num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .fr_input:focus { outline: 2px solid var(--color_teal_light); outline-offset: 1px; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color_teal); cursor: pointer; }
+
+    .fr_rest { display: inline-block; min-width: 70px; padding: 2px 6px; border-radius: var(--radius_sm); font-family: var(--font_mono); font-weight: 700; }
+    .fr_rest.due { background: #f3ded9; color: var(--color_danger); }
+    .fr_rest.zero { background: #dcefe9; color: var(--color_teal); }
+    .fr_actions { white-space: nowrap; }
+
+    .fr_grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space_3); }
+    .fr_grid.fr_grid4 { grid-template-columns: repeat(4, 1fr); }
+    .fr_card { border: 1px solid var(--border_soft); border-radius: var(--radius_md); padding: var(--space_3); text-align: center; }
+    .fr_card span { display: block; font-size: var(--fs_xs); font-family: var(--font_mono); text-transform: uppercase; color: var(--text_secondary); }
+    .fr_card strong { font-size: var(--fs_lg); }
+    .fr_card.due strong { color: var(--color_danger); }
+    #countdownModal .modal_dialog, #totalsModal .modal_dialog { max-width: 440px; }
+
+    @media (max-width: 1080px) {
+      .navbar { gap: var(--space_2); }
+      .fr_countdown { width: 34px; padding: 0; justify-content: center; cursor: pointer; }
+      .fr_countdown > span { display: none; }
+      .fr_countdown > i { display: inline; }
+      .fr_menu .btn_ghost span { display: none; }
+    }
+  </style>
+</head>
+<body data-no-dirty>
+
+  <header class="navbar">
+    <div id="logo"></div>
+    <div class="page_title_group">
+      <span class="page_eyebrow">Sarra &amp; Ferid</span>
+      <div class="page_title_row">
+        <h1 class="page_title">Frais</h1>
+        <span class="navbar_alert" id="alertSave" hidden><i class="bi bi-exclamation-triangle-fill"></i> Données à enregistrer !</span>
+      </div>
+    </div>
+    <span class="spinner spinner_sm navbar_load" id="navbar_loading" role="status" aria-label="Chargement"></span>
+    <div class="navbar_actions">
+      <div class="fr_countdown" id="countdown" title="Compte à rebours">
+        <i class="bi bi-hourglass-split"></i>
+        <span><b id="days">0</b>j <b id="hours">00</b>h <b id="minutes">00</b>m <b id="seconds">00</b>s</span>
+      </div>
+      <button type="button" class="btn_success" id="btnSave" disabled><i class="bi bi-floppy"></i> Enregistrer</button>
+      <nav class="fr_menu">
+        <button type="button" class="btn_ghost" id="btnMenu" aria-label="Préparatifs" aria-expanded="false"><i class="bi bi-list"></i><span>Préparatifs</span></button>
+        <ul id="menuList" hidden>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="moments.html">Moments</a></li>
+          <li><a href="cagnotte.html">Cagnotte</a></li>
+          <li><a href="social.html">Social</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app_content app_content_metier">
+
+    <section class="block_metiers block_metiers_accordion is_collapsed" data-block="noces" data-section="noces">
+      <div class="block_metiers_header">
+        <h3>Préparatifs des noces</h3>
+        <span class="block_metiers_status" data-status></span>
+        <div class="block_metiers_header_actions">
+          <button type="button" class="btn_info" data-add disabled><i class="bi bi-plus-lg"></i> Ligne</button>
+          <button type="button" class="btn_teal" data-totals disabled><i class="bi bi-calculator"></i> Totaux</button>
+          <button type="button" class="btn_info section_toggle_btn" title="Développer la section" aria-label="Développer la section"><i class="bi bi-chevron-down"></i></button>
         </div>
-        <footer id="totalsPanel"></footer>
-        <script>
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/fersar/sw.js');
-            }
-        </script>
-        <script>
-            // Menu //////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            const menu = document.getElementById("menu");
-            const menuHeader = document.getElementById("toggleMenu");
+      </div>
+      <div class="fr_body">
+        <table class="data_table">
+          <thead><tr><th>Élément</th><th>Admin</th><th>Coût (DT)</th><th>Part Sarra</th><th>Part Ferid</th><th>Acompte Sarra</th><th>Acompte Ferid</th><th>Restant (DT)</th><th>Fichier</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
-            menuHeader.onclick = (e) => {
-                menu.classList.toggle("open");
-                menuHeader.classList.toggle("close-mode");
-            };
-            // Impotation des données depuis Google Sheets via Apps Script /
-            const API_URL = "https://script.google.com/macros/s/AKfycby-wPLOUntOXbeYikAdyxGgppa7l_Ee8D77o90ls1Xz6Y-GWDbaDI9wSdRK4LPGpflvXg/exec";
-            let rowsData = [];
-            async function loadDataFromSheets() {
-                const tbody = document.getElementById('tableBody');
+    <section class="block_metiers block_metiers_accordion is_collapsed" data-block="sarra" data-section="sarra">
+      <div class="block_metiers_header">
+        <h3>Sarra</h3>
+        <span class="block_metiers_status" data-status></span>
+        <div class="block_metiers_header_actions">
+          <button type="button" class="btn_info" data-add disabled><i class="bi bi-plus-lg"></i> Ligne</button>
+          <button type="button" class="btn_teal" data-totals disabled><i class="bi bi-calculator"></i> Totaux</button>
+          <button type="button" class="btn_info section_toggle_btn" title="Développer la section" aria-label="Développer la section"><i class="bi bi-chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="fr_body">
+        <table class="data_table">
+          <thead><tr><th>Élément</th><th>Coût (DT)</th><th>Acompte (DT)</th><th>Restant (DT)</th><th>Fichier</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
-                try {
-                    const response = await fetch(API_URL, { method: "GET", mode: "cors" });
-                    if (!response.ok) throw new Error("Erreur réseau");
+    <section class="block_metiers block_metiers_accordion is_collapsed" data-block="ferid" data-section="ferid">
+      <div class="block_metiers_header">
+        <h3>Ferid</h3>
+        <span class="block_metiers_status" data-status></span>
+        <div class="block_metiers_header_actions">
+          <button type="button" class="btn_info" data-add disabled><i class="bi bi-plus-lg"></i> Ligne</button>
+          <button type="button" class="btn_teal" data-totals disabled><i class="bi bi-calculator"></i> Totaux</button>
+          <button type="button" class="btn_info section_toggle_btn" title="Développer la section" aria-label="Développer la section"><i class="bi bi-chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="fr_body">
+        <table class="data_table">
+          <thead><tr><th>Élément</th><th>Coût (DT)</th><th>Acompte (DT)</th><th>Restant (DT)</th><th>Fichier</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
-                    const data = await response.json();
+  </main>
 
-                    rowsData = data.map(item => ({
-                        element:       item.element || "Inconnu",
-                        admin:         item.admin || "",
-                        cout:          Number(item.cout)          || 0,
-                        partSarra:     Number(item.partSarra)     || 0,
-                        partFerid:     Number(item.partFerid)     || 0,
-                        acompteSarra:  Number(item.acompteSarra)  || 0,
-                        acompteFerid:  Number(item.acompteFerid)  || 0,
-                        fileId:        item.fileId || "",
-                    }));
+  <div class="modal_overlay" id="countdownModal">
+    <div class="modal_dialog">
+      <div class="modal_header"><h3>Le grand jour approche...</h3><button type="button" class="modal_close" data-close-modal aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal_body"><p>29 mai 2027 • 21:00</p><div class="fr_grid fr_grid4"><div class="fr_card"><strong id="modal-days">00</strong><span>Jours</span></div><div class="fr_card"><strong id="modal-hours">00</strong><span>Heures</span></div><div class="fr_card"><strong id="modal-minutes">00</strong><span>Min</span></div><div class="fr_card"><strong id="modal-seconds">00</strong><span>Sec</span></div></div></div>
+    </div>
+  </div>
 
-                    renderTable();
-                
-                } catch (error) {
-                    console.error("Erreur :", error);
-                    tbody.innerHTML = '<tr><td colspan="10" style="padding:20px;color:red;">Erreur lors du chargement.</td></tr>';
-                }
-            }
-            // Calcul du restant à payer pour une ligne //////////////////////////////////////////////////////////////////
-            function getRestant(row) {
-                return row.cout - row.acompteSarra - row.acompteFerid;
-            }
+  <div class="modal_overlay" id="totalsModal">
+    <div class="modal_dialog">
+      <div class="modal_header"><h3 id="totalsTitle">Totaux</h3><button type="button" class="modal_close" data-close-modal aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal_body"><div class="fr_grid" id="totalsGrid"></div></div>
+    </div>
+  </div>
 
-    function renderTable() {
-        const tbody = document.getElementById('tableBody');
-        if (!tbody) return;
-        tbody.innerHTML = '';
+  <script src="js/modal_forms.js"></script>
+  <script src="js/section_toggles.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/fersar/sw.js');
 
-        if (rowsData.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="10" style="padding:20px;">Aucune donnée trouvée.</td></tr>';
-            return;
-        }
+    // ====== Données : frais.json dans Drive, via l'Apps Script autonome ======
+    const API_URL = "https://script.google.com/macros/s/AKfycbzOyj31OTP4ojO5Mp5B2O9yx4a2NAuW_dRN5t6FX_LCxZaYcfF0dTbHb1PR1lyLNUVETw/exec";
 
-        for (let idx = 0; idx < rowsData.length; idx++) {
-            const row = rowsData[idx];
-            const tr = document.createElement('tr');
+    // Une seule liste enregistrée ; le champ "section" répartit les lignes.
+    const SECTIONS = { noces: "Préparatifs des noces", sarra: "Sarra", ferid: "Ferid" };
+    const ACOMPTE = { sarra: "acompteSarra", ferid: "acompteFerid" };
 
-            // Élément
-            const tdEl = document.createElement('td');
-            tdEl.className = 'element-name';
-            tdEl.textContent = row.element;
-            tr.appendChild(tdEl);
+    let rows = [];
+    let loaded = false;   // évite d'écraser le fichier Drive si le chargement a échoué
+    let revision = 0;     // détecte les saisies faites pendant un enregistrement
+    let savedRevision = 0;
 
-            // Admin
-            const tdAdmin = document.createElement('td');
-            if (row.admin && row.admin.toUpperCase() === 'OK') {
-                tdAdmin.innerHTML = '<span class="badge-ok">✔ OK</span>';
-            } else {
-                tdAdmin.textContent = '—';
-                tdAdmin.style.color = '#6c757d';
-            }
-            tr.appendChild(tdAdmin);
+    const $ = (id) => document.getElementById(id);
+    const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+    const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+    const fmt = (n) => r2(n).toFixed(2);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const restant = (r) => r.cout - r.acompteSarra - r.acompteFerid;
+    const sectionEl = (key) => document.querySelector('[data-section="' + key + '"]');
+    const lignesDe = (key) => rows.filter((r) => r.section === key);
 
-            // Coût (lecture seule)
-            const tdCout = document.createElement('td');
-            tdCout.className = 'readonly-cell';
-            tdCout.textContent = row.cout.toFixed(2) + ' DT';
-            tr.appendChild(tdCout);
-
-            // ── Part Sarra
-            const tdPS = document.createElement('td');
-            const inputPS = document.createElement('input');
-            inputPS.type = 'number';
-            inputPS.id = 'partSarra_' + idx;
-            inputPS.value = row.partSarra;
-            inputPS.step = "10";
-            inputPS.min = "0";
-            inputPS.max = row.cout;
-            inputPS.title = "Modifiez la part de Sarra → part Ferid se recalcule automatiquement";
-            inputPS.addEventListener('input', (function(i) {
-                return function(e) {
-                    let val = Math.min(Math.max(parseFloat(e.target.value) || 0, 0), rowsData[i].cout);
-                    rowsData[i].partSarra = val;
-                    rowsData[i].partFerid = rowsData[i].cout - val;
-                    const inputPF = document.getElementById('partFerid_' + i);
-                    if (inputPF) inputPF.value = rowsData[i].partFerid.toFixed(2);
-                    updateTotals();
-                };
-            })(idx));
-            tdPS.appendChild(inputPS);
-            tr.appendChild(tdPS);
-
-            // ── Part Ferid
-            const tdPF = document.createElement('td');
-            const inputPF = document.createElement('input');
-            inputPF.type = 'number';
-            inputPF.id = 'partFerid_' + idx;
-            inputPF.value = row.partFerid;
-            inputPF.step = "10";
-            inputPF.min = "0";
-            inputPF.max = row.cout;
-            inputPF.title = "Modifiez la part de Ferid → part Sarra se recalcule automatiquement";
-            inputPF.addEventListener('input', (function(i) {
-                return function(e) {
-                    let val = Math.min(Math.max(parseFloat(e.target.value) || 0, 0), rowsData[i].cout);
-                    rowsData[i].partFerid = val;
-                    rowsData[i].partSarra = rowsData[i].cout - val;
-                    const inputPS = document.getElementById('partSarra_' + i);
-                    if (inputPS) inputPS.value = rowsData[i].partSarra.toFixed(2);
-                    updateTotals();
-                };
-            })(idx));
-            tdPF.appendChild(inputPF);
-            tr.appendChild(tdPF);
-
-            // ── AJOUT : Colonne Ràz (Bouton Remise à zéro des parts)
-            const tdRaz = document.createElement('td');
-            const btnRaz = document.createElement('button');
-            btnRaz.type = 'button';
-            btnRaz.className = 'btn-raz';
-            btnRaz.textContent = '🔄';
-            btnRaz.title = "Remettre à zéro les parts de cette ligne";
-            btnRaz.addEventListener('click', (function(i) {
-                return function() {
-                    // Remise à zéro dans le modèle de données
-                    rowsData[i].partSarra = 0;
-                    rowsData[i].partFerid = 0;
-                    
-                    // Mise à jour visuelle des inputs de la ligne
-                    const inpPS = document.getElementById('partSarra_' + i);
-                    const inpPF = document.getElementById('partFerid_' + i);
-                    if (inpPS) inpPS.value = 0;
-                    if (inpPF) inpPF.value = 0;
-                    
-                    // Recalculer uniquement les totaux du bas
-                    updateTotals();
-                };
-            })(idx));
-            tdRaz.appendChild(btnRaz);
-            tr.appendChild(tdRaz);
-
-            // ── Acompte Sarra
-            const tdAS = document.createElement('td');
-            const inputAS = document.createElement('input');
-            inputAS.type = 'number';
-            inputAS.value = row.acompteSarra;
-            inputAS.step = "10";
-            inputAS.min = "0";
-            inputAS.title = "Modifiez l'acompte de Sarra → restant se recalcule";
-            inputAS.addEventListener('input', (function(i) {
-                return function(e) {
-                    let val = Math.max(parseFloat(e.target.value) || 0, 0);
-                    rowsData[i].acompteSarra = val;
-                    refreshRestantCell(i);
-                    updateTotals();
-                };
-            })(idx));
-            tdAS.appendChild(inputAS);
-            tr.appendChild(tdAS);
-
-            // ── Acompte Ferid
-            const tdAF = document.createElement('td');
-            const inputAF = document.createElement('input');
-            inputAF.type = 'number';
-            inputAF.value = row.acompteFerid;
-            inputAF.step = "10";
-            inputAF.min = "0";
-            inputAF.title = "Modifiez l'acompte de Ferid → restant se recalcule";
-            inputAF.addEventListener('input', (function(i) {
-                return function(e) {
-                    let val = Math.max(parseFloat(e.target.value) || 0, 0);
-                    rowsData[i].acompteFerid = val;
-                    refreshRestantCell(i);
-                    updateTotals();
-                };
-            })(idx));
-            tdAF.appendChild(inputAF);
-            tr.appendChild(tdAF);
-
-            // Restant
-            const tdRest = document.createElement('td');
-            const restVal = getRestant(row);
-            const spanRest = document.createElement('span');
-            spanRest.className = 'computed-cell ' + (restVal <= 0.01 ? 'restant-zero' : 'restant-cell');
-            spanRest.id = 'restant_' + idx;
-            spanRest.textContent = Math.max(0, restVal).toFixed(2) + ' DT';
-            spanRest.title = "Calculé automatiquement : coût − acompte Sarra − acompte Ferid";
-            tdRest.appendChild(spanRest);
-            tr.appendChild(tdRest);
-            
-            // ── Fichier Google Drive
-            const tdFile = document.createElement('td');
-            tdFile.className = 'file-cell';
-            if (row.fileId && row.fileId.trim() !== "") {
-                const link = document.createElement('a');
-                link.href = 'https://drive.google.com/file/d/' + row.fileId.trim() + '/view';
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.title = 'Ouvrir le fichier dans Google Drive';
-                link.innerHTML = '<i class="bi bi-file-earmark-pdf"></i> Voir';
-                link.className = 'file-link';
-                tdFile.appendChild(link);
-            } else {
-                tdFile.innerHTML = '<span class="no-file">—</span>';
-                tdFile.style.color = '#6c757d';
-                tdFile.style.textAlign = 'center';
-            }
-            tr.appendChild(tdFile);
-
-            tbody.appendChild(tr);
-        }
-
-        updateTotals();
+    function normalize(item) {
+      return {
+        section:      Object.hasOwn(SECTIONS, item.section) ? item.section : "noces",
+        element:      String(item.element || ""),
+        admin:        String(item.admin || "").toUpperCase() === "OK" ? "OK" : "",
+        cout:         num(item.cout),
+        partSarra:    num(item.partSarra),
+        partFerid:    num(item.partFerid),
+        acompteSarra: num(item.acompteSarra),
+        acompteFerid: num(item.acompteFerid),
+        fileId:       String(item.fileId || "").trim()
+      };
     }
 
-    function refreshRestantCell(i) {
-        const span = document.getElementById('restant_' + i);
-        if (!span) return;
-        const val = getRestant(rowsData[i]);
-        span.textContent = Math.max(0, val).toFixed(2) + ' DT';
-        span.className = 'computed-cell ' + (val <= 0.01 ? 'restant-zero' : 'restant-cell');
+    function markDirty() { revision++; $("alertSave").hidden = false; }
+
+    // ====== Rendu ======
+    function rowHtml(r) {
+      const i = rows.indexOf(r);
+      const rest = restant(r);
+      const numInput = (f, title) =>
+        '<td><input class="fr_input fr_num" type="number" inputmode="decimal" step="any" min="0" data-f="' + f + '" value="' + r[f] + '" title="' + title + '" aria-label="' + title + '"></td>';
+      const file = r.fileId
+        ? '<a class="row_action row_action_view" href="https://drive.google.com/file/d/' + encodeURIComponent(r.fileId) + '/view" target="_blank" rel="noopener noreferrer" title="Ouvrir dans Google Drive"><i class="bi bi-file-earmark-pdf"></i></a>'
+        : '';
+      const noces = r.section === "noces";
+      return '<tr data-i="' + i + '">' +
+        '<td><input class="fr_input fr_texte" data-f="element" value="' + esc(r.element) + '" placeholder="Élément"></td>' +
+        (noces ? '<td><input type="checkbox" data-f="admin" ' + (r.admin === "OK" ? "checked" : "") + ' title="Dossier administratif OK"></td>' : '') +
+        numInput("cout", "Coût total") +
+        (noces
+          ? numInput("partSarra", "Part de Sarra") + numInput("partFerid", "Part de Ferid") +
+            numInput("acompteSarra", "Acompte de Sarra") + numInput("acompteFerid", "Acompte de Ferid")
+          : numInput(ACOMPTE[r.section], "Acompte")) +
+        '<td><span class="fr_rest ' + (rest <= 0.01 ? "zero" : "due") + '" data-rest title="Coût − acomptes">' + fmt(Math.max(0, rest)) + '</span></td>' +
+        '<td class="fr_actions">' + file + '<button type="button" class="row_action row_action_edit" data-act="file" title="Associer un fichier Drive"><i class="bi bi-paperclip"></i></button></td>' +
+        '<td class="fr_actions">' +
+          (noces ? '<button type="button" class="row_action row_action_reset" data-act="raz" title="Remettre à zéro les parts"><i class="bi bi-arrow-counterclockwise"></i></button>' : '') +
+          '<button type="button" class="row_action row_action_delete" data-act="del" title="Supprimer la ligne"><i class="bi bi-trash3"></i></button>' +
+        '</td></tr>';
     }
 
-    function updateTotals() {
-        let totalCout = 0, totalPartSarra = 0, totalPartFerid = 0;
-        let totalAcompteSarra = 0, totalAcompteFerid = 0, totalRestant = 0;
+    const messageRow = (key, texte) =>
+      '<tr class="fr_table_msg"><td colspan="' + sectionEl(key).querySelectorAll("th").length + '">' + texte + '</td></tr>';
 
-        for (let row of rowsData) {
-            totalCout         += row.cout;
-            totalPartSarra    += row.partSarra;
-            totalPartFerid    += row.partFerid;
-            totalAcompteSarra += row.acompteSarra;
-            totalAcompteFerid += row.acompteFerid;
-            totalRestant      += Math.max(0, getRestant(row));
-        }
-
-        const panel = document.getElementById('totalsPanel');
-        if (panel) {
-            panel.innerHTML = `
-                <div class="total-card"><span>💰 Coût total</span><div class="value">${totalCout.toFixed(2)} DT</div></div>
-                <div class="total-card"><span>👩 Part Sarra</span><div class="value">${totalPartSarra.toFixed(2)} DT</div></div>
-                <div class="total-card"><span>👨 Part Ferid</span><div class="value">${totalPartFerid.toFixed(2)} DT</div></div>
-                <div class="total-card"><span>💸 Acompte Sarra</span><div class="value">${totalAcompteSarra.toFixed(2)} DT</div></div>
-                <div class="total-card"><span>💸 Acompte Ferid</span><div class="value">${totalAcompteFerid.toFixed(2)} DT</div></div>
-                <div class="total-card"><span>⏳ Restant global</span><div class="value" style="color:#b91c1c;">${totalRestant.toFixed(2)} DT</div></div>
-            `;
-        }
+    function renderStatus(key) {
+      const lignes = lignesDe(key);
+      const du = lignes.reduce((t, r) => t + Math.max(0, restant(r)), 0);
+      sectionEl(key).querySelector("[data-status]").innerHTML =
+        lignes.length ? "Lignes : " + lignes.length + " | Restant : <strong>" + fmt(du) + " DT</strong>" : "Aucune ligne";
     }
-    // Configuration du Compteur & Modale ///////////////////////////////////////////////////////////
+
+    function render(key) {
+      sectionEl(key).querySelector("tbody").innerHTML =
+        lignesDe(key).map(rowHtml).join("") || messageRow(key, "Aucune ligne.");
+      renderStatus(key);
+    }
+    const renderAll = () => Object.keys(SECTIONS).forEach(render);
+
+    // Met à jour une ligne sans toucher au champ en cours de saisie
+    function syncRow(tr, row) {
+      tr.querySelectorAll("input.fr_num").forEach((inp) => {
+        if (inp !== document.activeElement) inp.value = row[inp.dataset.f];
+      });
+      const rest = restant(row);
+      const span = tr.querySelector("[data-rest]");
+      span.textContent = fmt(Math.max(0, rest));
+      span.className = "fr_rest " + (rest <= 0.01 ? "zero" : "due");
+      renderStatus(row.section);
+    }
+
+    // ====== Chargement / enregistrement ======
+    async function fetchRows() {
+      const res = await fetch(API_URL + "?t=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error(data && data.error || "Format inattendu");
+      return data.map(normalize);
+    }
+
+    async function loadData() {
+      Object.keys(SECTIONS).forEach((k) => { sectionEl(k).querySelector("tbody").innerHTML = Spinner.tableRow(sectionEl(k).querySelectorAll("th").length); });
+      try {
+        rows = await fetchRows();
+        loaded = true;
+        renderAll();
+        document.querySelectorAll("[data-add], [data-totals], #btnSave").forEach((b) => { b.disabled = false; });
+      } catch (err) {
+        console.error(err);
+        Object.keys(SECTIONS).forEach((k) => {
+          sectionEl(k).querySelector("tbody").innerHTML = messageRow(k, '<span class="error_state">Erreur lors du chargement. Rechargez la page.</span>');
+          sectionEl(k).querySelector("[data-status]").textContent = "Erreur de chargement";
+        });
+      } finally {
+        Spinner.navbar(false);
+      }
+    }
+
+    const repartition = (liste) => Object.keys(SECTIONS).map((k) => liste.filter((r) => r.section === k).length).join("/");
+
+    async function saveData() {
+      if (!loaded) return;
+      const btn = $("btnSave");
+      setBtnSaving(btn, true);
+      const envoi = revision;
+      const attendu = repartition(rows);
+      const personnelles = rows.some((r) => r.section !== "noces");
+      try {
+        // text/plain : évite la requête préliminaire CORS (non gérée par Apps Script)
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(rows)
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "Échec");
+        // Contrôle : le script doit conserver le champ "section".
+        if (personnelles && repartition(await fetchRows()) !== attendu) {
+          throw new Error("les sections Sarra / Ferid n'ont pas été conservées par Code.gs. Ne fermez pas la page et vérifiez le script.");
+        }
+        savedRevision = envoi;
+        $("alertSave").hidden = revision === savedRevision;
+        alert("Données sauvegardées !");
+      } catch (err) {
+        console.error(err);
+        alert("Erreur : " + err.message);
+      } finally {
+        setBtnSaving(btn, false);
+      }
+    }
+
+    // ====== Événements ======
+    const main = document.querySelector("main");
+
+    main.addEventListener("input", (e) => {
+      const el = e.target;
+      const f = el.dataset.f;
+      const tr = el.closest("tr");
+      if (!f || !tr) return;
+      const row = rows[+tr.dataset.i];
+
+      if (f === "element") {
+        row.element = el.value;
+      } else if (f === "admin") {
+        row.admin = el.checked ? "OK" : "";
+      } else {
+        let v = Math.max(num(el.value), 0);
+        if (f === "cout" && row.section === "noces") {
+          const somme = row.partSarra + row.partFerid;
+          const ratio = somme > 0 ? row.partSarra / somme : 0.5;
+          row.cout = v;
+          row.partSarra = r2(v * ratio);
+          row.partFerid = r2(v - row.partSarra);
+        } else if (f === "cout") {
+          row.cout = v;
+          row.partSarra = row.section === "sarra" ? v : 0;
+          row.partFerid = row.section === "ferid" ? v : 0;
+        } else if (f === "partSarra" || f === "partFerid") {
+          const autre = f === "partSarra" ? "partFerid" : "partSarra";
+          if (v > row.cout) { v = row.cout; el.value = v; }
+          row[f] = v;
+          row[autre] = r2(row.cout - v);
+        } else {
+          row[f] = v;
+        }
+        syncRow(tr, row);
+      }
+      markDirty();
+    });
+
+    function ajouterLigne(key) {
+      rows.push(normalize({ section: key }));
+      render(key);
+      markDirty();
+      const section = sectionEl(key);
+      expandMetierSection(section);
+      collapseOtherMetierSections(section);
+      section.querySelector("tbody").lastElementChild.querySelector('[data-f="element"]').focus({ preventScroll: true });
+    }
+
+    function afficherTotaux(key) {
+      const t = { cout: 0, partSarra: 0, partFerid: 0, acompteSarra: 0, acompteFerid: 0, restant: 0 };
+      for (const r of lignesDe(key)) {
+        ["cout", "partSarra", "partFerid", "acompteSarra", "acompteFerid"].forEach((c) => { t[c] += r[c]; });
+        t.restant += Math.max(0, restant(r));
+      }
+      const card = (label, val, cls) =>
+        '<div class="fr_card ' + (cls || "") + '"><span>' + label + '</span><strong>' + fmt(val) + ' DT</strong></div>';
+      $("totalsTitle").textContent = "Totaux — " + SECTIONS[key];
+      $("totalsGrid").innerHTML = key === "noces"
+        ? card("Coût total", t.cout) + card("Restant global", t.restant, "due") +
+          card("Part Sarra", t.partSarra) + card("Part Ferid", t.partFerid) +
+          card("Acompte Sarra", t.acompteSarra) + card("Acompte Ferid", t.acompteFerid)
+        : card("Coût total", t.cout) + card("Acompte", t[ACOMPTE[key]]) + card("Restant", t.restant, "due");
+      openFormModal("totalsModal");
+    }
+
+    main.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const key = btn.closest("[data-section]")?.dataset.section;
+      if (btn.hasAttribute("data-add")) return ajouterLigne(key);
+      if (btn.hasAttribute("data-totals")) return afficherTotaux(key);
+      if (!btn.dataset.act) return;
+
+      const tr = btn.closest("tr");
+      const i = +tr.dataset.i;
+      const row = rows[i];
+      if (btn.dataset.act === "raz") {
+        row.partSarra = 0;
+        row.partFerid = 0;
+        syncRow(tr, row);
+        markDirty();
+      } else if (btn.dataset.act === "del") {
+        if (!confirm("Supprimer la ligne « " + (row.element || "sans nom") + " » ?")) return;
+        rows.splice(i, 1);
+        renderAll(); // les index des autres sections changent aussi
+        markDirty();
+      } else if (btn.dataset.act === "file") {
+        const v = prompt("ID ou lien Google Drive du fichier (vide pour retirer) :", row.fileId);
+        if (v === null) return;
+        const t = v.trim();
+        const m = t.match(/\/d\/([\w-]{10,})/) || t.match(/[?&]id=([\w-]{10,})/);
+        row.fileId = m ? m[1] : t;
+        render(key);
+        markDirty();
+      }
+    });
+
+    $("btnSave").addEventListener("click", saveData);
+    window.addEventListener("beforeunload", (e) => {
+      if (revision !== savedRevision) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    // ====== Menu ======
+    const setMenu = (open) => { $("menuList").hidden = !open; $("btnMenu").setAttribute("aria-expanded", String(open)); };
+    $("btnMenu").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("menuList").hidden); });
+    document.addEventListener("click", () => setMenu(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+    // ====== Compte à rebours ======
     const target = new Date("2027-05-29T21:00:00").getTime();
-    const countdownHeader = document.getElementById("countdown");
-    const modal = document.getElementById("countdownModal");
-    const closeModalBtn = document.getElementById("closeModal");
-
-    // Événements d'ouverture / fermeture
-    countdownHeader.addEventListener("click", () => {
-        // N'ouvre la modale que si on est sur un écran mobile (où le sablier est visible)
-        if (window.innerWidth <= 1080) {
-            modal.showModal();
-        }
-    });
-
-    closeModalBtn.addEventListener("click", () => {
-        modal.close();
-    });
-
-    // Fermer aussi en cliquant sur le flou extérieur
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.close();
-    });
+    $("countdown").addEventListener("click", () => { if (window.innerWidth <= 1080) openFormModal("countdownModal"); });
 
     function updateCountdown() {
-        const now = new Date().getTime();
-        const distance = target - now;
-
-        if (distance <= 0) {
-            const textFin = "🎉 C'est le grand jour ! ❤️";
-            document.querySelector(".countdown-desktop-wrapper").innerHTML = textFin;
-            document.getElementById("countdown").innerHTML = textFin;
-            return;
-        }
-
-        const days    = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours   = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        // 1. Mise à jour des éléments du Header (PC)
-        document.getElementById("days").textContent    = days;
-        document.getElementById("hours").textContent   = String(hours).padStart(2, "0");
-        document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-        document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
-
-        // 2. Mise à jour des éléments de la Modale (Mobile)
-        document.getElementById("modal-days").textContent    = days;
-        document.getElementById("modal-hours").textContent   = String(hours).padStart(2, "0");
-        document.getElementById("modal-minutes").textContent = String(minutes).padStart(2, "0");
-        document.getElementById("modal-seconds").textContent = String(seconds).padStart(2, "0");
+      const distance = target - Date.now();
+      if (distance <= 0) { $("countdown").textContent = "🎉 C'est le grand jour ! ❤️"; return; }
+      const p = (n) => String(n).padStart(2, "0");
+      const valeurs = {
+        days: Math.floor(distance / 86400000),
+        hours: p(Math.floor(distance / 3600000) % 24),
+        minutes: p(Math.floor(distance / 60000) % 60),
+        seconds: p(Math.floor(distance / 1000) % 60)
+      };
+      Object.entries(valeurs).forEach(([k, v]) => {
+        if ($(k)) $(k).textContent = v;
+        $("modal-" + k).textContent = v;
+      });
     }
-
-    // Initialisation
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    window.onload = function() {
-        loadDataFromSheets();
-    };
-        
-        function ouvrirIndex() {
-            if (document.startViewTransition) {
-                document.startViewTransition(() => {
-                    window.location.href = "index.html";
-                });
-            } else {
-                window.location.href = "index.html";
-            }
-        }
-        if (!document.startViewTransition) {
-            document.documentElement.classList.add("no-view-transition");
-        }
-        </script>
-    </body>
+    loadData();
+  </script>
+</body>
 </html>
